@@ -1,12 +1,9 @@
 @import "tailwindcss";
 
 /* ============================================================
-   ANIRX DESIGN TOKENS — v4
-   Cinematic = light, depth, camera, scale, color, motion, story.
-   Never grain-as-effect, never glitch, never fake system UI.
-   DAY  = STUDIO (warm editorial light)
-   NIGHT = AFTER HOURS (deep workstation light)
-   CINEMA = SCREEN (an interaction mode)
+   ANIRX DESIGN TOKENS — v5 (rebuild)
+   One continuous film. NIGHT is the identity; CINEMA is the
+   presentation mode. Day no longer exists.
    ============================================================ */
 
 @theme {
@@ -44,7 +41,7 @@
   --font-edit: var(--font-instrument), Georgia, serif;
 }
 
-/* ---------- NIGHT — AFTER HOURS ---------- */
+/* ---------- NIGHT — the identity ---------- */
 :root,
 html[data-mode="night"] {
   --canvas: #08090a;
@@ -63,36 +60,12 @@ html[data-mode="night"] {
   --tone-gold: #e8b23c;
   --lift: 0 24px 70px -32px rgb(0 0 0 / 0.8);
   --atmosphere:
-    radial-gradient(70% 55% at 18% 8%, rgb(105 213 216 / 0.06), transparent 55%),
-    radial-gradient(80% 60% at 88% 105%, rgb(139 41 64 / 0.13), transparent 65%),
-    radial-gradient(50% 40% at 4% 95%, rgb(216 121 66 / 0.04), transparent 50%);
+    radial-gradient(70% 55% at 18% 8%, rgb(105 213 216 / 0.05), transparent 55%),
+    radial-gradient(80% 60% at 88% 105%, rgb(139 41 64 / 0.12), transparent 65%);
   color-scheme: dark;
 }
 
-/* ---------- DAY — STUDIO ---------- */
-html[data-mode="day"] {
-  --canvas: #ede9e1;
-  --canvas-2: #e4ded1;
-  --ink: #111111;
-  --ink-dim: #57534b;
-  --ink-faint: #b8b1a6;
-  --line: rgb(17 17 17 / 0.18);
-  --accent: #681c2d;
-  --accent-hi: #681c2d;
-  --accent-soft: rgb(104 28 45 / 0.1);
-  --tone-accent: #681c2d;
-  --tone-tech: #244a68;
-  --tone-data: #3d6488;
-  --tone-ember: #d87942;
-  --tone-gold: #c98a1f;
-  --lift: 0 1px 0 rgb(17 17 17 / 0.05), 0 18px 44px -22px rgb(67 17 29 / 0.22);
-  --atmosphere:
-    radial-gradient(95% 60% at 50% -12%, rgb(216 121 66 / 0.12), transparent 60%),
-    linear-gradient(180deg, rgb(255 252 246 / 0.6), transparent 34%);
-  color-scheme: light;
-}
-
-/* ---------- CINEMA — SCREEN ---------- */
+/* ---------- CINEMA — presentation mode ---------- */
 html[data-mode="cinema"] {
   --canvas: #000000;
   --canvas-2: #070708;
@@ -165,13 +138,14 @@ body {
 }
 
 /* ============================================================
-   ANIRX UTILITIES
+   UTILITIES
    ============================================================ */
 
 .u-hollow {
   -webkit-text-stroke: 1.5px var(--ink);
   color: transparent;
 }
+
 .u-hollow-accent {
   -webkit-text-stroke: 1.5px var(--accent-hi);
   color: transparent;
@@ -181,7 +155,6 @@ body {
   writing-mode: vertical-rl;
 }
 
-/* Media frame — mode-aware surface */
 .u-plate {
   position: relative;
   border: 1px solid var(--line);
@@ -190,11 +163,9 @@ body {
   overflow: hidden;
 }
 
-/* Slow vertical drift — removed in the approved direction; kept CSS-free */
-
 /* ============================================================
    DERIVED MEDIA — an empty studio, lit and waiting.
-   Physical light, real depth, no texture noise, no boxes.
+   Physical light, real depth. Never a placeholder box.
    ============================================================ */
 .derived {
   position: absolute;
@@ -203,7 +174,6 @@ body {
   background: linear-gradient(168deg, var(--canvas-2), var(--canvas));
 }
 .derived::before {
-  /* key light falling into the void */
   content: "";
   position: absolute;
   inset: 0;
@@ -212,7 +182,6 @@ body {
     radial-gradient(120% 42% at 50% 108%, var(--accent-soft) 0%, transparent 66%);
 }
 .derived::after {
-  /* the stage floor line */
   content: "";
   position: absolute;
   left: 8%;
@@ -224,8 +193,29 @@ body {
 }
 
 /* ============================================================
-   HERO — ENTERING ANIRX (v5)
-   While the opening sequence plays, the chrome steps outside the room.
+   CHAPTER SPINE — every chapter opens with the same plate.
+   ============================================================ */
+.chapter-plate {
+  display: flex;
+  align-items: baseline;
+  gap: 0.9em;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.5em;
+  color: var(--ink-faint);
+}
+.chapter-plate::before {
+  content: "";
+  width: 2.4em;
+  height: 1px;
+  background: var(--accent-hi);
+  transform: translateY(-3px);
+}
+
+/* ============================================================
+   HERO — ARRIVAL
+   The name lands first; the portrait stands beside it in depth.
+   While the opening plays, chrome steps outside the room.
    ============================================================ */
 .chrome-ui {
   transition: opacity 0.6s var(--ease-luxe);
@@ -235,59 +225,24 @@ html[data-intro="playing"] .chrome-ui {
   pointer-events: none;
 }
 
-/* The scroll cue — a slow draw of light through the track, not a bounce. */
 @keyframes hero-cue {
   0% { transform: translateY(-100%); }
   55% { transform: translateY(300%); }
   100% { transform: translateY(300%); }
 }
 
-/* ============================================================
-   THE OBJECT (v5) — seven plates standing in depth.
-   The resting monolith is pure CSS (SSR/no-JS complete);
-   scenes only transform it from the pose functions in
-   src/components/experience/object/AnirxObject.tsx.
-   ============================================================ */
-.obj-stage {
-  --obj-w: clamp(160px, 48vw, 200px);
-  position: absolute;
-  inset: 0;
-  perspective: 1500px;
-  perspective-origin: 50% 42%;
-  pointer-events: none;
+/* --- identity plates: a small standing sculpture of depth --- */
+.arrival-stage {
+  perspective: 1400px;
+  perspective-origin: 50% 40%;
 }
-
-/* scene-level placement offsets */
-.obj-stage--hero { --obj-ox: 18vw; --obj-oy: -24svh; --obj-w: clamp(130px, 40vw, 180px); }
-@media (min-width: 768px) {
-  .obj-stage--hero { --obj-ox: 10.5vw; --obj-oy: -5svh; --obj-w: clamp(230px, 21vw, 400px); }
-}
-
-.obj-tilt {
-  position: absolute;
-  left: calc(50% + var(--obj-ox, 0px));
-  top: calc(50% + var(--obj-oy, 0px));
-  width: var(--obj-w);
-  height: calc(var(--obj-w) * 1.55);
-  transform: translate(-50%, -50%);
+.arrival-stack {
+  position: relative;
   transform-style: preserve-3d;
   will-change: transform;
 }
-
-.obj-spin {
+.arrival-plate {
   position: absolute;
-  inset: 0;
-  transform-style: preserve-3d;
-  animation: obj-drift 16s ease-in-out infinite alternate;
-}
-@keyframes obj-drift {
-  from { transform: rotateY(-12deg) rotateX(1.2deg); }
-  to { transform: rotateY(-5deg) rotateX(-1deg); }
-}
-
-.obj-plate {
-  position: absolute;
-  inset: 0;
   background: linear-gradient(
     168deg,
     color-mix(in srgb, var(--ink) 5%, var(--canvas-2)),
@@ -296,10 +251,9 @@ html[data-intro="playing"] .chrome-ui {
   border: 1px solid color-mix(in srgb, var(--line) 62%, transparent);
   box-shadow: 0 34px 90px -44px rgb(0 0 0 / 0.6);
   will-change: transform;
-  transition: border-color 1.1s var(--ease-luxe);
 }
 /* the left edge catching the key light */
-.obj-plate::after {
+.arrival-plate::after {
   content: "";
   position: absolute;
   inset: 0 auto 0 0;
@@ -312,19 +266,8 @@ html[data-intro="playing"] .chrome-ui {
   );
   opacity: 0.22;
 }
-
-/* the tilted dark plates the portrait stands between */
-.obj-plate--dark {
-  background: linear-gradient(
-    158deg,
-    color-mix(in srgb, var(--ink) 3.5%, var(--canvas-2)),
-    var(--canvas) 84%
-  );
-  border-color: color-mix(in srgb, var(--line) 45%, transparent);
-}
-
-/* the single drawn line crossing a dark plate */
-.obj-panel-cut {
+/* the single drawn line crossing the far plate */
+.arrival-cut {
   position: absolute;
   left: 50%;
   top: 50%;
@@ -339,98 +282,64 @@ html[data-intro="playing"] .chrome-ui {
   );
   transform: translate(-50%, -50%) rotate(28deg);
 }
-
-/* the person inside the stack */
-.obj-portrait {
-  position: absolute;
-  inset: 0;
-  display: block;
-  overflow: hidden;
-}
-.obj-portrait img { filter: contrast(1.06) saturate(0.92); }
-.obj-veil {
-  position: absolute;
-  inset: 0;
-  background: var(--canvas);
-  opacity: 0.88;
-}
-
-/* the pool of light the object stands in */
-.obj-floor {
+/* the pool of light the sculpture stands in */
+.arrival-floor {
   position: absolute;
   left: 50%;
-  top: 50%;
-  width: calc(var(--obj-w) * 3);
-  height: calc(var(--obj-w) * 3);
-  transform: translate(-50%, -50%) rotateX(84deg) translateZ(calc(var(--obj-w) * -0.66));
+  bottom: -12%;
+  width: 130%;
+  height: 22%;
+  transform: translateX(-50%) rotateX(84deg);
   background: radial-gradient(closest-side, var(--accent-soft), transparent 72%);
   filter: blur(18px);
-  opacity: 0.85;
 }
-
-/* DAY — STUDIO: plates become paper, light gets warmer restraint */
-html[data-mode="day"] .obj-plate {
-  background: linear-gradient(
-    168deg,
-    color-mix(in srgb, var(--ink) 4%, var(--canvas-2)),
-    var(--canvas) 78%
-  );
-  box-shadow: 0 26px 70px -36px rgb(67 17 29 / 0.3);
-}
-html[data-mode="day"] .obj-portrait img { filter: contrast(1.04) saturate(1); }
 
 /* ============================================================
-   THE WORLD — environments, not cards. One room per world;
-   the change is in light, structure and motion, never in chrome.
+   THE WORLDS — one room per world; the change is in light,
+   structure and motion, never in chrome.
    ============================================================ */
-.world-env {
+.world-room {
   position: absolute;
   inset: 0;
   pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.7s var(--ease-luxe);
 }
-[data-world="film"] .world-env {
-  background:
-    radial-gradient(130% 90% at 50% 108%, color-mix(in srgb, var(--tone-accent) 14%, transparent), transparent 62%),
-    radial-gradient(90% 60% at 50% -10%, color-mix(in srgb, var(--ink) 6%, transparent), transparent 55%);
-}
-[data-world="edit"] .world-env {
-  background: radial-gradient(110% 80% at 20% 50%, color-mix(in srgb, var(--tone-data) 14%, transparent), transparent 60%);
-}
-[data-world="code"] .world-env {
-  background: radial-gradient(100% 80% at 80% 20%, color-mix(in srgb, var(--tone-tech) 13%, transparent), transparent 58%);
-}
-[data-world="ai"] .world-env {
-  background:
-    radial-gradient(60% 50% at 50% 56%, color-mix(in srgb, var(--tone-tech) 12%, transparent), transparent 66%),
-    radial-gradient(90% 70% at 50% 120%, color-mix(in srgb, var(--tone-accent) 10%, transparent), transparent 60%);
-}
-[data-world="build"] .world-env {
-  background: radial-gradient(120% 90% at 50% 118%, color-mix(in srgb, var(--tone-gold) 15%, transparent), transparent 62%);
-}
-[data-world="create"] .world-env {
-  background:
-    radial-gradient(70% 60% at 30% 40%, color-mix(in srgb, var(--tone-accent) 17%, transparent), transparent 64%),
-    radial-gradient(70% 60% at 74% 62%, color-mix(in srgb, var(--tone-gold) 12%, transparent), transparent 62%);
-}
-[data-world="sport"] .world-env {
-  background: radial-gradient(130% 70% at 85% 50%, color-mix(in srgb, var(--tone-ember) 15%, transparent), transparent 62%);
-}
-[data-world="do"] .world-env {
-  background:
-    radial-gradient(100% 70% at 12% 50%, color-mix(in srgb, var(--accent) 14%, transparent), transparent 60%),
-    radial-gradient(80% 60% at 88% 80%, color-mix(in srgb, var(--tone-data) 10%, transparent), transparent 55%);
+.world-room[data-active="true"] {
+  opacity: 1;
 }
 
-/* FILM — the shaft of light that keeps traveling the screen */
+/* FILM — the traveling shaft */
+.world-shaft {
+  position: absolute;
+  top: -10%;
+  bottom: -10%;
+  width: 34%;
+  background: linear-gradient(
+    100deg,
+    transparent,
+    rgb(240 236 229 / 0.045) 45%,
+    rgb(240 236 229 / 0.09) 50%,
+    rgb(240 236 229 / 0.045) 55%,
+    transparent
+  );
+  animation: world-streak 9s ease-in-out infinite alternate;
+}
 @keyframes world-streak {
-  from { transform: translateX(-22%); }
-  to { transform: translateX(22%); }
+  from { left: 8%; }
+  to { left: 62%; }
+}
+
+/* EDIT — the playhead that never stops */
+@keyframes edit-playhead {
+  from { left: 4%; }
+  to { left: 96%; }
 }
 
 /* AI — letters thinking */
 @keyframes ai-breath {
-  from { transform: translateY(0.025em); opacity: 0.68; }
-  to { transform: translateY(-0.045em); opacity: 1; }
+  from { transform: translateY(0.02em); opacity: 0.68; }
+  to { transform: translateY(-0.04em); opacity: 1; }
 }
 [data-world="ai"] [data-letter] {
   display: inline-block;
@@ -438,10 +347,35 @@ html[data-mode="day"] .obj-portrait img { filter: contrast(1.04) saturate(1); }
   animation-delay: calc(var(--d, 0) * 0.35s);
 }
 
+/* SPORT — lateral streaks */
+@keyframes sport-streak {
+  0% { transform: translateX(-120%); }
+  100% { transform: translateX(320%); }
+}
+@keyframes sport-pulse {
+  0% { transform: translate(-50%, -50%) scale(1); opacity: 0.7; }
+  100% { transform: translate(-50%, -50%) scale(3.4); opacity: 0; }
+}
+@keyframes sport-orbit {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* BUILD — blueprint draw */
+@keyframes build-draw {
+  from { stroke-dashoffset: 420; }
+  to { stroke-dashoffset: 0; }
+}
+
+/* CODE — the cursor blink of a live fragment */
+@keyframes code-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
 /* ============================================================
-   THE ARTIFACTS — title hollows that fill when approached.
+   ARTIFACTS — project titles hollow until approached.
    ============================================================ */
-[data-art] { --art-tone: var(--accent-hi); }
 .art-title {
   color: transparent;
   -webkit-text-stroke: 1.5px color-mix(in srgb, var(--ink) 82%, transparent);
@@ -461,28 +395,9 @@ html[data-mode="day"] .obj-portrait img { filter: contrast(1.04) saturate(1); }
   }
 }
 
-/* DAY material — print matte on media, never on the background */
-html[data-mode="day"] .u-plate {
-  border: 12px solid #f4f1e8;
-  outline: 1px solid var(--line);
-}
-
-/* DAY editorial device — double hairline at section tops */
-html[data-mode="day"] .rule-double {
-  box-shadow: 0 -6px 0 0 var(--canvas), 0 -7px 0 0 var(--line);
-}
-
-/* CINEMA — media dominant: the subject itself steps closer */
-[data-cine-scale] {
-  transition: transform 0.9s var(--ease-luxe);
-}
-html[data-mode="cinema"] [data-cine-scale] {
-  transform: scale(1.1);
-}
-
 /* ============================================================
-   CINEMA — SCREEN: contextual letterbox, vanished chrome,
-   metadata steps away, media dominant
+   CINEMA — letterbox while a cinematic moment owns the screen,
+   chrome steps away, metadata steps back, media steps closer.
    ============================================================ */
 html[data-mode="cinema"] body::before,
 html[data-mode="cinema"] body::after {
@@ -512,10 +427,16 @@ html[data-mode="cinema"] .chrome-ui:focus-within {
   opacity: 1;
 }
 
-/* metadata steps away during cinema */
+.ui-meta {
+  transition: opacity 0.6s var(--ease-luxe);
+}
 html[data-mode="cinema"] .ui-meta {
   opacity: 0.25;
 }
-.ui-meta {
-  transition: opacity 0.6s var(--ease-luxe);
+
+[data-cine-scale] {
+  transition: transform 0.9s var(--ease-luxe);
+}
+html[data-mode="cinema"] [data-cine-scale] {
+  transform: scale(1.08);
 }

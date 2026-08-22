@@ -1,21 +1,25 @@
 import { CinemaDirector } from "@/modes/CinemaDirector";
 import { CineCursor } from "@/modes/CineCursor";
 import { ProgressHairline } from "./ProgressHairline";
+import { SceneArrival } from "./SceneArrival";
 import { SceneArtifacts } from "./SceneArtifacts";
-import { SceneHero } from "./SceneHero";
+import { SceneCraft } from "./SceneCraft";
+import { SceneIdentity } from "./SceneIdentity";
 import { SceneMake } from "./SceneMake";
 import { SceneSignature } from "./SceneSignature";
 import { SceneVaultDoor } from "./SceneVaultDoor";
 import { SceneWorlds } from "./SceneWorlds";
 
 /**
- * The homepage — v7, final build.
- * 01 THE ARRIVAL     (hero — approved composition, untouched)
- * 02 THE WORLD       (one continuous environment across seven worlds + what I do)
- * 03 THINGS I BUILD  (artifact chapters: ASTRA / HOSTELMART / ANIRX)
- * 04 MAKE SOMETHING  (full-screen scroll contact sequence)
- * 05 THE VAULT       (full-screen door — the private world)
- * 06 ANIRX           (the final signature — closing title of the film)
+ * The homepage — the rebuild. One continuous film:
+ * CH·01 ARRIVAL        the name lands, the portrait stands in depth
+ * CH·02 WHO'S ANI      the person, in short — dossier + ledger
+ * CH·03 THE WORLDS     one room, seven real objects
+ * CH·04 THINGS I MAKE  ASTRA / HOSTELMART / ANIRX as artifacts
+ * CH·05 WHAT I DO      the range, not a pitch
+ * CH·06 MAKE SOMETHING my world → your idea
+ * CH·07 THE VAULT      the sealed doorway
+ * CH·08 ANIRX          the end title
  */
 export function HomeExperience() {
   return (
@@ -23,9 +27,11 @@ export function HomeExperience() {
       <CinemaDirector />
       <CineCursor />
       <ProgressHairline />
-      <SceneHero />
+      <SceneArrival />
+      <SceneIdentity />
       <SceneWorlds />
       <SceneArtifacts />
+      <SceneCraft />
       <SceneMake />
       <SceneVaultDoor />
       <SceneSignature />

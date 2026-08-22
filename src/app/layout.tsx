@@ -32,8 +32,8 @@ export const viewport: Viewport = {
   colorScheme: "dark light",
 };
 
-/** Set the stored DAY/NIGHT mode before first paint to avoid a flash. */
-const modeBootstrap = `(function(){try{var m=window.localStorage.getItem("anirx-mode");if(m==="day"||m==="night"){document.documentElement.dataset.mode=m;}else{document.documentElement.dataset.mode="night";}}catch(e){document.documentElement.dataset.mode="night";}})();`;
+/** Set the stored mode before first paint to avoid a flash. NIGHT is the only theme. */
+const modeBootstrap = `(function(){try{var m=window.localStorage.getItem("anirx-mode");document.documentElement.dataset.mode=m==="cinema"?"night":(m||"night");}catch(e){document.documentElement.dataset.mode="night";}})();`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

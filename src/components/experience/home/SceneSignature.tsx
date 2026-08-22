@@ -6,87 +6,112 @@ import { gsap } from "@/motion/gsap";
 import { useReducedMotion } from "@/motion/useReducedMotion";
 
 /**
- * ACT 05 — THE SIGNATURE. The end-card of the film.
+ * CH·08 — ANIRX.
  *
- * One ANIRX. in the DOM — the hollow u-hollow version.
- * No fill overlay, no two-span trick, no translateY hack.
- * CSS overflow:hidden cannot clip transform-shifted elements
- * (clips pre-transform position only), so any two-span approach
- * produces a duplicate. Single element = zero risk.
- *
- * Scroll animation: the word fades + scales in; name and statement
- * rise in after. Reduced motion / no-JS reads everything immediately.
+ * The end title. Hollow letters fill as the film runs out,
+ * the name signs beneath, one closing line, and then the
+ * small print of a real website.
  */
 export function SceneSignature() {
-  const ref = useRef<HTMLElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
   const reduced = useReducedMotion();
 
   useEffect(() => {
-    const el = ref.current;
-    if (!el || reduced) return;
+    const section = sectionRef.current;
+    if (!section || reduced) return;
 
     const ctx = gsap.context(() => {
-      const q = gsap.utils.selector(el);
+      const q = gsap.utils.selector(section);
 
+      /* hollow → filled, scrubbed by scroll */
       gsap.fromTo(
-        q("[data-s-word]"),
-        { autoAlpha: 0.2, scale: 0.95 },
+        q("[data-sig-fill]"),
+        { autoAlpha: 0 },
         {
           autoAlpha: 1,
-          scale: 1,
           ease: "none",
-          scrollTrigger: { trigger: el, start: "top 80%", end: "center 44%", scrub: 0.6 },
+          scrollTrigger: {
+            trigger: q("[data-sig-word]"),
+            start: "top 82%",
+            end: "top 30%",
+            scrub: 0.6,
+          },
         },
       );
-      gsap.fromTo(
-        q("[data-s-name], [data-s-statement]"),
-        { autoAlpha: 0, y: 14 },
-        {
-          autoAlpha: 1,
-          y: 0,
-          ease: "power2.out",
-          scrollTrigger: { trigger: el, start: "center 58%", end: "center 36%", scrub: 0.6 },
+      gsap.to(q("[data-sig-hollow]"), {
+        autoAlpha: 0,
+        ease: "none",
+        scrollTrigger: {
+          trigger: q("[data-sig-word]"),
+          start: "top 70%",
+          end: "top 30%",
+          scrub: 0.6,
         },
-      );
-    }, el);
+      });
+
+      /* the sign-off follows once the word has filled */
+      const rest = q("[data-sig-reveal]");
+      gsap.set(rest, { autoAlpha: 0, y: 16 });
+      gsap.to(rest, {
+        autoAlpha: 1,
+        y: 0,
+        duration: 0.7,
+        ease: "power3.out",
+        stagger: 0.12,
+        scrollTrigger: {
+          trigger: q("[data-sig-word]"),
+          start: "top 42%",
+          toggleActions: "play none none reverse",
+        },
+      });
+    }, section);
 
     return () => ctx.revert();
   }, [reduced]);
 
   return (
-    <>
-      <section
-        ref={ref}
-        id="anirx-signature"
-        aria-label="ANIRX"
-        className="relative flex min-h-[96svh] flex-col items-center justify-center overflow-hidden border-t border-line px-[var(--spacing-gutter)] py-20 text-center"
-      >
-        {/*
-          Single element — no overlay, no duplicate.
-          u-hollow renders ANIRX. as a stroke/outline letterform.
-          GSAP animates autoAlpha + scale on data-s-word only.
-        */}
-        <div data-s-word className="select-none will-change-transform">
-          <span className="u-hollow block font-display text-[clamp(5.5rem,24vw,26rem)] font-extrabold leading-[0.92] tracking-tight">
-            ANIRX<span className="u-hollow-accent">.</span>
+    <section
+      ref={sectionRef}
+      id="anirx-signature"
+      aria-label="ANIRX — the signature"
+      className="relative border-t border-line"
+    >
+      <div className="flex min-h-[88svh] flex-col items-center justify-center px-[var(--spacing-gutter)] pb-16 pt-20 text-center">
+        <div data-sig-word className="relative">
+          {/* filled layer — owns the layout */}
+          <span
+            data-sig-fill
+            aria-hidden
+            className="block font-display text-[clamp(3rem,12.5vw,15rem)] font-extrabold leading-none tracking-tight text-ink"
+          >
+            ANIRX<span className="text-accent-hi">.IN</span>
+          </span>
+          {/* hollow layer — the state before the fill */}
+          <span
+            data-sig-hollow
+            aria-hidden
+            className="u-hollow absolute inset-0 block font-display text-[clamp(3rem,12.5vw,15rem)] font-extrabold leading-none tracking-tight"
+          >
+            ANIRX
           </span>
         </div>
 
-        <p data-s-name className="mt-10 font-display text-base font-bold tracking-[0.28em] text-ink md:text-xl">
+        <p data-sig-reveal className="mt-10 font-mono text-[11px] tracking-[0.5em] text-ink-dim">
           {identity.fullName}
         </p>
-        <p data-s-statement className="mt-3 font-edit text-lg italic text-ink-dim md:text-xl">
-          Creative technologist. This is the world.
+        <p data-sig-reveal className="mt-4 max-w-[34ch] font-edit text-lg italic leading-snug text-ink-faint md:text-xl">
+          Too curious to stay in one lane — so the lanes keep multiplying.
         </p>
-      </section>
+      </div>
 
-      {/* the small print */}
-      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-[var(--spacing-gutter)] py-5">
-        <p className="font-mono text-[9px] tracking-[0.3em] text-ink-faint">
-          © {new Date().getFullYear()} ANIRUDH SHARMA — ANIRX.IN
-        </p>
-        <p className="font-mono text-[9px] tracking-[0.3em] text-ink-faint">ANIRX — ALL RIGHTS RESERVED</p>
+      {/* small print */}
+      <footer className="border-t border-line px-[var(--spacing-gutter)] py-6">
+        <div className="ui-meta flex flex-wrap items-center justify-between gap-x-8 gap-y-2 font-mono text-[9px] tracking-[0.28em] text-ink-faint">
+          <span>© {new Date().getFullYear()} ANIRUDH SHARMA</span>
+          <span>ANIRX.IN</span>
+          <span>FILM · EDIT · CODE · AI · BUILD</span>
+        </div>
       </footer>
-    </>
+    </section>
   );
 }

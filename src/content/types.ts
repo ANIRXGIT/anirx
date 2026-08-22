@@ -3,8 +3,8 @@
  *
  * These types are the single source of truth for public content.
  * Today the data lives in typed TS modules (src/content/*).
- * Later the same shapes map 1:1 onto database rows (Phase 6/7),
- * so no component has to change when a real CMS lands.
+ * Later the same shapes map 1:1 onto database rows, so no
+ * component has to change when a real CMS lands.
  */
 
 export type Visibility = "PUBLIC" | "PRIVATE";
@@ -12,13 +12,14 @@ export type Visibility = "PUBLIC" | "PRIVATE";
 export interface SocialLink {
   label: string;
   href: string;
-  handle: string;
+  /** Rendered only when real — never a placeholder string in the UI. */
+  handle?: string;
 }
 
 export interface MediaAsset {
   /** Path under /public, e.g. /media/identity/portrait.jpg */
   src: string;
-  /** Flip to true once the real file exists in /public. Placeholders render until then. */
+  /** Flip to true once the real file exists in /public. */
   available: boolean;
   kind: "image" | "video";
   alt: string;
@@ -26,27 +27,32 @@ export interface MediaAsset {
   spec: string;
 }
 
-export interface Discipline {
+/** A verified fact about Anirudh — rendered as an editorial ledger row. */
+export interface Fact {
   id: string;
-  label: string;
+  index: string;
+  key: string;
+  value: string;
+  note?: string;
+}
+
+/** One of the seven worlds — each carries its own visual treatment. */
+export interface World {
+  id: "film" | "edit" | "code" | "ai" | "build" | "create" | "sport";
+  index: string;
+  word: string;
   tag: string;
-  /** Semantic color key from the token system. */
-  tone: "accent" | "tech" | "data" | "ember" | "gold";
   note: string;
-  /** Live status shown as system metadata — must stay true. */
   status: string;
 }
 
-/** One of the 7 FRAMES — the filmmaking device, not a website screen. */
-export interface FilmFrame {
+/** What Anirudh makes — the range, not a sales pitch. */
+export interface Craft {
+  id: string;
   index: string;
-  word: string;
-  /** Craft metadata (fps, shutter, nodes…) — language of the process. */
-  readout: string;
-  /** One authored line about what this element means to Anirudh. */
-  copy: string;
-  /** Which visual treatment the frame uses. */
-  treatment: "frame" | "light" | "motion" | "cut" | "color" | "sound" | "story";
+  label: string;
+  note: string;
+  tone: "accent" | "tech" | "data" | "ember" | "gold";
 }
 
 export interface Project {
@@ -56,20 +62,12 @@ export interface Project {
   subtitle: string;
   category: string;
   year: string;
-  role: string;
-  technologies: string[];
-  description: string;
+  role?: string;
+  technologies?: string[];
+  description?: string;
   featured: boolean;
   status: "active" | "building" | "draft";
   links: { label: string; href: string }[];
-}
-
-export interface EraChapter {
-  id: string;
-  year: string;
-  title: string;
-  summary: string;
-  placeholder: boolean;
 }
 
 export interface NowItem {

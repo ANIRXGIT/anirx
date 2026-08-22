@@ -1,98 +1,99 @@
 # ANIRX — ARCHITECTURE NOTES
 
-Major decisions, explained simply: WHAT / WHY / HOW. (Spec §48)
+Major decisions, explained simply: WHAT / WHY / HOW.
 
 ---
 
 ## Next.js 16 (App Router) + TypeScript
 
-**WHAT** — The site is a Next.js 16.3 app (React 19.2, Turbopack default).
+**WHAT** — Next.js 16.3 (React 19.2, Turbopack default).
 **WHY** — Server Components keep private data off the public client by default;
-Vercel deploys it natively; metadata/SEO conventions are built in.
+Vercel deploys natively; metadata/SEO conventions are built in.
 **HOW** — Routes live in `src/app`. Server Components render content; small
-`'use client'` islands own animation. Breaking conventions of this version
-(async `cookies()`/`headers()`/`params`, `proxy` instead of `middleware`) are
-respected everywhere — see `node_modules/next/dist/docs/`.
+`'use client'` islands own animation. Next-16 conventions respected
+(`proxy`, not middleware — when the Vault gate lands; async params).
 
 ## Tailwind CSS v4 + design tokens
 
-**WHAT** — All styling runs through `src/app/globals.css` tokens, not ad-hoc values.
-**WHY** — The brand (deep maroon, off-white, cyan, blue, ember, gold) must stay
-controlled; modes must retheme everything from one switch.
-**HOW** — `@theme` defines static brand colors; `@theme inline` maps semantic
-tokens (`--canvas`, `--ink`, `--accent`) to CSS variables. `<html data-mode>`
-flips the variables; every component recolors automatically.
+**WHAT** — All styling runs through `src/app/globals.css` tokens.
+**WHY** — Brand colors must stay controlled; modes retheme from one switch.
+**HOW** — `@theme` static brand scales; `@theme inline` maps semantic tokens
+(`--canvas/--ink/--accent`). `<html data-mode>` flips variables.
 
-## Modes — DAY / NIGHT / CINEMA
+## Modes — NIGHT / CINEMA
 
-**WHAT** — Three visual modes via `src/modes/modes.ts` + `CinemaDirector` + `CineCursor`.
-**WHY** — DAY/NIGHT are themes; CINEMA is an *interaction mode*, not a colorway.
-**HOW** — `data-mode` on `<html>` is the single source of truth (set pre-paint
-by a bootstrap script; subscribed via `useSyncExternalStore`). DAY/NIGHT persist.
-CINEMA changes behavior: chrome fades away, Lenis slows, `CinemaDirector` watches
-`[data-cine]` moments and slides contextual letterbox bars in/out via
-`data-cine="active"`, frames expand edge-to-edge, metadata steps back, and
-`CineCursor` turns the pointer into a cinematic control. CINEMA never overwrites
-the stored theme.
+**WHAT** — NIGHT is the only theme; CINEMA is an interaction mode. DAY was
+removed in the 2026-08 rebuild.
+**WHY** — One identity, one presentation mode. No theme drift.
+**HOW** — `data-mode="night|cinema"` on `<html>`, set pre-paint by a bootstrap
+script; subscribed via `useSyncExternalStore`. NIGHT persists in localStorage.
+CINEMA never overwrites it: chrome fades, Lenis slows, contextual letterbox
+bars slide while `[data-cine]` moments own the screen (`CinemaDirector`),
+media steps closer (`data-cine-scale`).
 
 ## GSAP + ScrollTrigger + Lenis
 
 **WHAT** — Cinematic scroll engine (`src/motion/`).
-**WHY** — The homepage is a scroll-controlled narrative, not a page with
-decorations. GSAP gives precise scrub control; Lenis makes the glide feel expensive.
-**HOW** — One GSAP registry (`motion/gsap.ts`), one Lenis instance driven by
-GSAP's ticker (`motion/SmoothScroll.tsx`). Scenes own their timelines inside
-`gsap.context()` and clean up on unmount. `prefers-reduced-motion` skips all
-pinning — content stays fully visible without JS by design
-(animation only ever *enhances* a readable document).
+**WHY** — The homepage is a scroll-controlled narrative.
+**HOW** — One registry (`motion/gsap.ts`); Lenis driven by GSAP's ticker
+(`motion/SmoothScroll.tsx`); scenes own timelines inside `gsap.context()` and
+revert on unmount. `prefers-reduced-motion` skips pinning/intro entirely —
+content stays fully readable without JS by design.
 
 ## Content layer — `src/content/`
 
-**WHAT** — Typed TS modules are the interim CMS (§36–37).
-**WHY** — Anirudh edits real files today; the same shapes become DB rows later.
-**HOW** — `types.ts` holds the models (`Project`, `EraChapter`, `NowItem`…).
-Components read from modules, not hardcoded markup. Anything unknown is a
-`[ADD …]` placeholder — fabricating personal facts is forbidden (§50).
+**WHAT** — Typed TS modules as the interim CMS: `identity.ts` (facts,
+portrait/candid assets, RIGHT NOW), `worlds.ts` (seven worlds),
+`craft.ts` (capabilities), `projects.ts` (ASTRA/HOSTELMART/ANIRX),
+`navigation.ts` (chapter index), `site.ts` (domain/socials/email).
+**WHY** — Anirudh edits real files today; shapes map to DB rows later.
+**RULE** — Nothing invented. Unknown fields are omitted, never faked;
+placeholder strings never render.
 
 ## Media slots — derived visuals, never placeholders
 
 **WHAT** — `components/ui/MediaSlot.tsx` + `public/media/ASSETS.md`.
-**WHY** — The public UI must never look unfinished; fake footage is forbidden.
-**HOW** — Each `MediaAsset` has an `available` flag. True → real image/video.
-False → a composed *derived visual* (eclipse, light shaft, engineering grid,
-grain). Asset specs live ONLY in ASSETS.md — never in the UI.
+**HOW** — `available:true` renders the real asset; false renders a composed
+derived studio visual. Asset specs live ONLY in ASSETS.md. Media budget:
+one portrait (hero, used once) + one optional candid.
+
+## Homepage composition (2026-08 rebuild)
+
+One continuous film, eight chapters (`components/experience/home/`):
+
+1. **ARRIVAL** — name lands immediately at poster scale; portrait stands
+   between two tilted plates (CSS-3D, pointer tilt). Opening ≤2.6 s,
+   skippable, once per session; reduced/no-JS reads the rest state.
+2. **WHO'S ANI** — editorial dossier: traits, candid slot, ruled fact
+   ledger, RIGHT NOW strip.
+3. **THE WORLDS** — desktop pins one room; scroll swaps seven *real*
+   objects (film frame, edit timeline, this repo's code fragment, ASTRA
+   identity, HOSTELMART blueprint, ANIRX mark, sport energy). Rail is
+   clickable. Mobile/reduced-motion stacks the same panels.
+4. **THINGS I MAKE** — artifact chapters with derived per-project visuals
+   (node lattice / crates / layered mark). Titles size fluidly per word
+   length to prevent overflow.
+5. **WHAT I DO** — numbered range index; not a sales grid.
+6. **MAKE SOMETHING** — MAKE / SOMETHING / WITH ME. beats → verbs → email.
+7. **THE VAULT** — sealed near-black band outside the public language;
+   REQUEST ENTRY links to `/vault`.
+8. **ANIRX** — end title; hollow→filled scrub (filled layer owns layout to
+   avoid overflow), sign-off, small print.
 
 ## THE VAULT (Phase 3) — security direction
 
-**WHAT** — Password + email OTP, server-side sessions, proxy-guarded routes.
-**WHY** — Spec §22: the gate must be real; no CSS-only secrecy, ever.
-**HOW** (planned) — `proxy.ts` (Next 16's middleware) checks a signed session
-cookie for `/vault` and `/aniera`; API routes re-verify server-side; private
-data never seeds public bundles; `robots.ts` already disallows indexing.
+Real server-side auth (password + email OTP, signed session cookie,
+Next-16 `proxy.ts`) when built. No CSS-only secrecy, ever. `robots.ts`
+already disallows indexing; `/vault` lives outside the `(public)` route
+group so public chrome never crosses the door.
 
-## The number 7
+## Repository hygiene
 
-Present, unannounced, as intended: THE 7 FRAMES (FRAME / LIGHT / MOTION / CUT /
-COLOR / SOUND / STORY) — filmmaking as a system; seven lanes; the seventh index
-entry is THE VAULT. More will surface. No footnotes anywhere.
+`svaro/` is an unrelated application sharing this repository folder. It is
+excluded from the ANIRX TypeScript scope (`tsconfig.json`) and must never be
+staged, modified, or deployed by ANIRX work.
 
-## Homepage composition (v3)
+## Verification loop
 
-**WHAT** — Four acts: hero → 7 frames → lanes → doors.
-**WHY** — The person lands within ~8 seconds; everything after deepens craft.
-**HOW** — The hero is THE OBJECT (`components/experience/object/
-AnirxObject.tsx`): seven plates in CSS-3D depth with the portrait sealed
-inside, ANIRUDH SHARMA at ~10.5vw around it; timed opening, skippable,
-once per session (approved composition — do not replace). After it, no
-single system carries the page: `SceneWorlds` is one continuous
-environment — seven full-viewport rooms (letterboxed field, aligned
-strata, ruled grid, breathing word, assembling bars, expressive crop,
-lateral streaks) in the worlds' token light, closing on the statement.
-`SceneArtifacts` turns ASTRA / HOSTELMART / ANIRX into 100svh chapters
-with per-project tone atmospheres (only real repo data). `SceneMake` is
-a sticky 235svh contact end-title (MAKE → SOMETHING → WITH ME. →
-invitation → email + channels). `SceneSignature` signs the end-card:
-ANIRX ~24vw, hollow → filled by scroll. `SceneVaultDoor` is a 235svh
-collapse into the sealed door + the small-print footer.
-Reduced/no-JS always read every chapter complete. ≤ 3 personal assets
-(budget: `public/media/ASSETS.md`; the 7 stays silent).
+`npm run build` + `npx eslint src` + rendered inspection at 1920×1080,
+1440×900, 390×844 before any release. The number seven recurs silently.

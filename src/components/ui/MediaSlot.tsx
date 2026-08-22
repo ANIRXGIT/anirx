@@ -13,43 +13,18 @@ export function MediaSlot({
   asset,
   className = "",
   sizes = "(max-width: 768px) 100vw, 50vw",
-  priority = false,
-  hold = false,
-  preload = "metadata",
+  preload = false,
 }: {
   asset: MediaAsset;
   className?: string;
   sizes?: string;
-  priority?: boolean;
-  /**
-   * Video behavior: play the shot ONCE and rest on its final frame.
-   * Used by the hero — the move ends on the face, and the face stays.
-   */
-  hold?: boolean;
-  /** Hero media is the LCP — raise to "auto". Everything else stays "metadata". */
-  preload?: "auto" | "metadata" | "none";
+  /** Hero media is the LCP — raise to true. Everything else stays false. */
+  preload?: boolean;
 }) {
   if (asset.available && asset.kind === "image") {
     return (
       <span className={`u-plate block ${className}`}>
-        <Image src={asset.src} alt={asset.alt} fill sizes={sizes} priority={priority} className="object-cover" />
-      </span>
-    );
-  }
-
-  if (asset.available && asset.kind === "video") {
-    return (
-      <span className={`u-plate block ${className}`}>
-        <video
-          src={asset.src}
-          aria-label={asset.alt}
-          autoPlay
-          muted
-          loop={!hold}
-          playsInline
-          preload={preload}
-          className="h-full w-full object-cover"
-        />
+        <Image src={asset.src} alt={asset.alt} fill sizes={sizes} preload={preload} className="object-cover" />
       </span>
     );
   }

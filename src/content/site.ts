@@ -9,14 +9,14 @@ export const site = {
   statement: "TOO CURIOUS TO STAY IN ONE LANE.",
   description:
     "ANIRX — the personal digital universe of Anirudh Sharma: filmmaking, editing, code, building, sport and everything in between.",
-  /** [ADD REAL EMAIL] placeholder — replace with Anirudh's actual contact email. */
+  /** Verified contact address. */
   email: "hello@anirx.in",
 } as const;
 
 export const socials: SocialLink[] = [
-  // [ADD REAL PROFILE URLS] — placeholders below, replace before launch.
-  { label: "GitHub", href: "https://github.com/", handle: "[ADD GITHUB HANDLE]" },
-  { label: "LinkedIn", href: "https://linkedin.com/", handle: "[ADD LINKEDIN HANDLE]" },
-  { label: "Instagram", href: "https://instagram.com/", handle: "[ADD INSTAGRAM HANDLE]" },
-  { label: "YouTube", href: "https://youtube.com/", handle: "[ADD YOUTUBE HANDLE]" },
+  // [ADD REAL PROFILE URLS] before launch — labels render now, handles never.
+  { label: "GitHub", href: "https://github.com/" },
+  { label: "LinkedIn", href: "https://linkedin.com/" },
+  { label: "Instagram", href: "https://instagram.com/" },
+  { label: "YouTube", href: "https://youtube.com/" },
 ];

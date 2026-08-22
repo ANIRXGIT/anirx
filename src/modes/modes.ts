@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 
-export type BaseMode = "day" | "night";
+export type BaseMode = "night";
 export type Mode = BaseMode | "cinema";
 
 const STORAGE_KEY = "anirx-mode";
@@ -29,7 +29,7 @@ export const subscribeToMode = subscribe;
 
 function getSnapshot(): Mode {
   const mode = document.documentElement.dataset.mode;
-  return mode === "day" || mode === "cinema" ? mode : "night";
+  return mode === "cinema" ? mode : "night";
 }
 
 const getServerSnapshot = (): Mode => "night";
@@ -40,8 +40,8 @@ export function useVisualMode(): Mode {
 }
 
 /**
- * DAY/NIGHT are themes and persist. CINEMA is an experience:
- * it changes the room but never overwrites your stored theme.
+ * NIGHT is the theme and persists. CINEMA is an experience:
+ * it changes the room but never overwrites the stored theme.
  */
 export function setVisualMode(mode: Mode) {
   document.documentElement.dataset.mode = mode;
