@@ -57,6 +57,10 @@ export class LocalRepository {
     await db.exercises.put(exercise);
   }
 
+  async deleteExercise(id: string): Promise<void> {
+    await db.exercises.delete(id);
+  }
+
   async getActiveWorkoutTemplates(userId: string): Promise<WorkoutTemplate[]> {
     return db.workout_templates.filter(t => t.user_id === userId && t.active).toArray();
   }

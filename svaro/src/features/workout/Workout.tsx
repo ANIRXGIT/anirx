@@ -288,9 +288,24 @@ function ExerciseSelectorModal({ exercises, onSelect, onClose, onCustomCreated }
                 + Create Custom "{search}"
               </button>
               {filtered.map((ex: any) => (
-                <button key={ex.id} onClick={() => onSelect(ex.id, 3, '8-12')} className="w-full text-left p-3 rounded-xl border border-border bg-background hover:bg-surface font-bold text-sm transition-colors">
-                  {ex.name}
-                </button>
+                <div key={ex.id} className="flex gap-2">
+                  <button onClick={() => onSelect(ex.id, 3, '8-12')} className="flex-1 text-left p-3 rounded-xl border border-border bg-background hover:bg-surface font-bold text-sm transition-colors">
+                    {ex.name}
+                  </button>
+                  {ex.id.startsWith('custom') && (
+                    <button 
+                      onClick={async () => {
+                        if (confirm(`Delete custom exercise "${ex.name}"?`)) {
+                          await localRepo.deleteExercise(ex.id);
+                          onCustomCreated();
+                        }
+                      }} 
+                      className="p-3 rounded-xl border border-border bg-background hover:bg-red-500/10 text-text-muted hover:text-red-500 transition-colors"
+                    >
+                      <Trash2 size={16} />
+                    </button>
+                  )}
+                </div>
               ))}
             </div>
           </>
