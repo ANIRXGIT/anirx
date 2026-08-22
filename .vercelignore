@@ -1,0 +1,3 @@
+# ANIRX deployments ship the website only.
+# svaro/ is an unrelated application sharing this repository folder.
+svaro/
