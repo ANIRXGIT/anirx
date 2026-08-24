@@ -81,12 +81,15 @@ export function Nav() {
         </div>
       </header>
 
-      {/* Full-screen index overlay */}
+      {/* Full-screen index overlay — inert while closed so its links
+          never intercept clicks or keyboard focus. */}
       <div
         id="anx-index"
         role="dialog"
         aria-modal="true"
         aria-label="Site index"
+        aria-hidden={!open}
+        inert={!open}
         className={`fixed inset-0 z-30 flex flex-col justify-between overflow-y-auto bg-canvas transition-[clip-path] duration-700 [transition-timing-function:var(--ease-snap)] ${
           open ? "[clip-path:inset(0_0_0%_0)]" : "pointer-events-none [clip-path:inset(0_0_100%_0)]"
         }`}

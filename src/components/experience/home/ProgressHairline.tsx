@@ -21,7 +21,26 @@ export function ProgressHairline() {
         }
       },
     });
-    return () => st.kill();
+
+    /* ScrollTrigger positions are computed at hydration — before web fonts
+       finish. The swap reflows the page and silently shifts every cached
+       trigger start (worst at the page bottom: THE VAULT never fired and its
+       entry link stayed invisible). Refresh once fonts settle, and again on
+       the window load event as a belt-and-braces. */
+    let disposed = false;
+    const refresh = () => {
+      if (!disposed) ScrollTrigger.refresh();
+    };
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(refresh);
+    }
+    window.addEventListener("load", refresh);
+
+    return () => {
+      disposed = true;
+      window.removeEventListener("load", refresh);
+      st.kill();
+    };
   }, []);
 
   return (
