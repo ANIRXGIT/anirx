@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { gsap } from "@/motion/gsap";
+import { gsap, ScrollTrigger } from "@/motion/gsap";
 import { useReducedMotion } from "@/motion/useReducedMotion";
 import { Mark } from "@/components/ui/Mark";
 
@@ -12,6 +12,13 @@ import { Mark } from "@/components/ui/Mark";
  * The doorway to the private world. It does not belong to the
  * public site's language: near-black, sealed, quiet. No auth
  * yet — the door is real architecture waiting for a real lock.
+ *
+ * The REQUEST ENTRY control is never hidden by animation — it is
+ * the one interactive element here, so it stays visible and
+ * clickable in every state (JS on/off, Lenis jumps, stale
+ * triggers). Only the surrounding copy animates, and it does so
+ * with a fail-safe pattern: nothing is pre-hidden; the reveal
+ * runs once on entry and clears its inline styles afterwards.
  */
 export function SceneVaultDoor() {
   const sectionRef = useRef<HTMLElement>(null);
@@ -23,31 +30,32 @@ export function SceneVaultDoor() {
 
     const ctx = gsap.context(() => {
       const q = gsap.utils.selector(section);
-      const items = q("[data-vault-reveal]");
-      gsap.set(items, { autoAlpha: 0, y: 22 });
-      gsap.to(items, {
-        autoAlpha: 1,
-        y: 0,
-        duration: 0.7,
-        ease: "power3.out",
-        stagger: 0.09,
-        scrollTrigger: { trigger: section, start: "top 65%", toggleActions: "play none none reverse" },
+      const st = ScrollTrigger.create({
+        trigger: section,
+        start: "top 70%",
+        once: true,
+        onEnter: () => {
+          /* animate FROM hidden — nothing is ever left hidden */
+          gsap.fromTo(
+            q("[data-vault-reveal]"),
+            { autoAlpha: 0, y: 22 },
+            {
+              autoAlpha: 1,
+              y: 0,
+              duration: 0.7,
+              ease: "power3.out",
+              stagger: 0.09,
+              clearProps: "all",
+            },
+          );
+          gsap.fromTo(
+            q("[data-vault-ring]"),
+            { "--seal": "0%" } as never,
+            { "--seal": "100%", duration: 1.4, ease: "power2.inOut", clearProps: "all" },
+          );
+        },
       });
-
-      /* the seal ring draws itself */
-      const ring = section.querySelector<HTMLElement>("[data-vault-ring]");
-      if (ring) {
-        gsap.fromTo(
-          ring,
-          { "--seal": "0%" } as never,
-          {
-            "--seal": "100%",
-            duration: 1.4,
-            ease: "power2.inOut",
-            scrollTrigger: { trigger: section, start: "top 60%", toggleActions: "play none none reverse" },
-          },
-        );
-      }
+      return () => st.kill();
     }, section);
 
     return () => ctx.revert();
@@ -97,8 +105,8 @@ export function SceneVaultDoor() {
           </p>
         </div>
 
+        {/* the entry — always visible, always clickable, never animated */}
         <Link
-          data-vault-reveal
           href="/vault"
           className="group relative mt-12 flex items-center gap-4 font-mono text-[11px] tracking-[0.4em] text-accent-hi transition-colors hover:text-ink"
         >
