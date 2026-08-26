@@ -52,7 +52,8 @@ export function vaultEnv() {
     /** Dev-mode only plaintext password. Production uses VAULT_OWNER_PASSWORD_HASH. */
     devPassword: process.env.VAULT_OWNER_PASSWORD ?? "",
     passwordHashHex: process.env.VAULT_OWNER_PASSWORD_HASH ?? "",
-    dataDir: process.env.VAULT_DATA_DIR ?? ".vault-data",
+    /** Empty default lets the store resolve the right dir per environment. */
+    dataDir: process.env.VAULT_DATA_DIR ?? "",
     timezone: process.env.VAULT_TIMEZONE ?? "Asia/Kolkata",
   };
 }
