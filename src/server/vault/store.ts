@@ -153,7 +153,13 @@ export class Store {
   private cache: VaultData | null = null;
 
   constructor(dir?: string) {
-    this.dir = dir ?? vaultEnv().dataDir;
+    this.dir =
+      dir ??
+      vaultEnv().dataDir ??
+      // Vercel serverless functions can only write to /tmp — the store
+      // becomes instance-local there (preview/demo scope). Production
+      // persistence arrives with the Postgres adapter (see docs).
+      (process.env.VERCEL === "1" ? "/tmp/anirx-vault-data" : ".vault-data");
     this.file = join(this.dir, "vault.json");
   }
 
