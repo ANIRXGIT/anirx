@@ -5,19 +5,28 @@ threshold into a session-gated private system.
 
 ---
 
-## Data layer — adapter pattern
+## Data layer — driver pattern
 
-**WHAT** — `src/server/vault/store.ts` holds a typed document store with
-atomic writes (tmp-file + rename). `data.ts` is the only repository surface
-pages/APIs call. **WHY** — zero-dependency, works locally and on preview
-without external credentials, and the repository surface is the seam: a
-Postgres/Neon adapter implements the same functions later without touching
-routes or UI. **HOW** — data lives in `VAULT_DATA_DIR` (default
-`.vault-data/`, gitignored, never deployed). Schema v1: settings, users,
-sessions, otps, throttle, tasks, ledger, checkins, goals.
+**WHAT** — `src/server/vault/store.ts` selects a driver via
+`VAULT_DATA_DRIVER`:
 
-**Postgres path (documented, not built):** tables map 1:1 —
-`users(email unique, password_hash)`, `sessions(token_hash pk, expires_at)`,
+- **`file`** (default): typed JSON document with atomic writes
+  (tmp+rename) in `VAULT_DATA_DIR` (default `.vault-data/`, gitignored).
+  Full-fidelity persistence for local development.
+- **`cookie`**: stateless demo driver for environments with no database
+  credentials (e.g. isolated previews). The whole Vault document travels
+  in one AES-256-GCM–encrypted cookie keyed by `SESSION_SECRET`
+  (`cookieStore.ts`). Tamper-proof and server-verified, but per-browser
+  and size-managed (~4KB browser ceiling: descriptions dropped, ledger
+  capped, oldest check-ins shed). Clearly demo scope.
+
+**WHY** — zero external dependencies to run; the repository surface
+(`data.ts`) is the seam: a Postgres/Neon adapter implements the same
+functions for production without touching routes or UI.
+
+**Production path (documented, not built):** `DATABASE_URL` + adapter —
+tables map 1:1: `users(email unique, password_hash)`,
+`sessions(token_hash pk, expires_at)`,
 `otps(code_hash pk, email, expires_at, consumed)`,
 `tasks(id pk, scheduled_date, status, reward_value, weight, …)`,
 `ledger(id pk, date, task_id, amount, reason, at)`,

@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { cookies } from "next/headers";
 import { getSession, SESSION_COOKIE } from "@/server/vault/auth";
 import { ensureBootstrap } from "@/server/vault/data";
+import { primeStore } from "@/server/vault/store";
 import { VaultGate } from "@/components/experience/vault/VaultGate";
 
 export const metadata: Metadata = {
@@ -19,6 +20,7 @@ export const dynamic = "force-dynamic";
  * Otherwise → the staged gate with the real password + OTP entry.
  */
 export default async function VaultPage() {
+  await primeStore();
   ensureBootstrap();
   const store = await cookies();
   const session = getSession(store.get(SESSION_COOKIE)?.value);

@@ -4,7 +4,7 @@ import { getSession } from "@/server/vault/auth";
 import { TASK_CATEGORIES, TASK_PRIORITIES } from "@/server/vault/config";
 import { dayKey, ensureBootstrap } from "@/server/vault/data";
 import { rebalanceDay } from "@/server/vault/rewards";
-import { getStore } from "@/server/vault/store";
+import { flushStore, getStore, primeStore } from "@/server/vault/store";
 
 export const dynamic = "force-dynamic";
 
@@ -14,6 +14,7 @@ export async function POST(request: Request) {
   if (!getSession(store.get("anirx_vault_session")?.value)) {
     return NextResponse.json({ ok: false, error: "UNAUTHORIZED" }, { status: 401 });
   }
+  await primeStore();
   ensureBootstrap();
 
   const body = await request.json().catch(() => null);
@@ -48,5 +49,6 @@ export async function POST(request: Request) {
     return task.id;
   });
 
+  await flushStore();
   return NextResponse.json({ ok: true, id: result });
 }

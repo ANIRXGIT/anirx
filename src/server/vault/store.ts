@@ -193,12 +193,87 @@ export class Store {
   }
 }
 
-const globalStore = globalThis as unknown as { __anirxVaultStore?: Store };
+const globalStore = globalThis as unknown as {
+  __anirxVaultStore?: Store;
+  __anirxVaultCookieStore?: CookieStore;
+};
 
 /** Singleton per server instance. */
-export function getStore(): Store {
+export function getStore(): Store | CookieStore {
+  if (dataDriver() === "cookie") {
+    if (!globalStore.__anirxVaultCookieStore) {
+      globalStore.__anirxVaultCookieStore = new CookieStore();
+    }
+    return globalStore.__anirxVaultCookieStore;
+  }
   if (!globalStore.__anirxVaultStore) {
     globalStore.__anirxVaultStore = new Store();
   }
   return globalStore.__anirxVaultStore;
+}
+
+/* ============================================================
+   DRIVER SELECTION + STATELESS COOKIE RUNTIME
+   VAULT_DATA_DRIVER=cookie → the Vault document lives in an
+   AES-256-GCM cookie (no database credentials required — demo/
+   preview scope). See cookieStore.ts + docs/vault-architecture.md.
+   ============================================================ */
+
+import { readCookieState } from "./cookieStore";
+
+export function dataDriver(): "file" | "cookie" {
+  return process.env.VAULT_DATA_DRIVER === "cookie" ? "cookie" : "file";
+}
+
+const cookieRuntime = globalThis as unknown as {
+  __anirxCookieState?: VaultData | null;
+  __anirxCookieDirty?: boolean;
+};
+
+/**
+ * Load the keeper's state into the request-scoped runtime.
+ * Call at the top of every vault page/route (they are async anyway).
+ */
+export async function primeStore(): Promise<void> {
+  if (dataDriver() !== "cookie") return;
+  cookieRuntime.__anirxCookieState = await readCookieState();
+  cookieRuntime.__anirxCookieDirty = false;
+}
+
+/**
+ * Persist the runtime state to the cookie. Callable ONLY from route
+ * handlers (RSC renders cannot set cookies); no-ops elsewhere.
+ */
+export async function flushStore(): Promise<void> {
+  if (dataDriver() !== "cookie") return;
+  if (!cookieRuntime.__anirxCookieDirty || !cookieRuntime.__anirxCookieState) return;
+  try {
+    await import("./cookieStore").then((m) => m.writeCookieState(cookieRuntime.__anirxCookieState!));
+    cookieRuntime.__anirxCookieDirty = false;
+  } catch {
+    /* RSC context — state stays request-local */
+  }
+}
+
+export class CookieStore {
+  load(): VaultData {
+    if (!cookieRuntime.__anirxCookieState) {
+      // Not primed (or first visit): fresh defaults, nothing persisted
+      // until an API route flushes after a real mutation.
+      const fresh = initialData();
+      cookieRuntime.__anirxCookieState = fresh;
+    }
+    return cookieRuntime.__anirxCookieState;
+  }
+
+  persist(): void {
+    cookieRuntime.__anirxCookieDirty = true;
+  }
+
+  mutate<T>(fn: (d: VaultData) => T): T {
+    const d = this.load();
+    const result = fn(d);
+    this.persist();
+    return result;
+  }
 }

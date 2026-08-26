@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { getSession } from "@/server/vault/auth";
 import { rebalanceDay } from "@/server/vault/rewards";
-import { getStore, type LedgerEntry, type Task } from "@/server/vault/store";
+import { getStore, flushStore, primeStore, type LedgerEntry, type Task } from "@/server/vault/store";
 
 export const dynamic = "force-dynamic";
 
@@ -16,6 +16,7 @@ export async function PATCH(request: Request, ctx: { params: Promise<{ id: strin
     return NextResponse.json({ ok: false, error: "UNAUTHORIZED" }, { status: 401 });
   }
 
+  await primeStore();
   const { id } = await ctx.params;
   const body = await request.json().catch(() => null);
   const action = body?.action;
@@ -78,6 +79,7 @@ export async function PATCH(request: Request, ctx: { params: Promise<{ id: strin
     return { ok: false as const, error: "UNKNOWN_ACTION" };
   });
 
+  await flushStore();
   if (!result.ok) {
     return NextResponse.json(result, { status: result.error === "NOT_FOUND" ? 404 : 400 });
   }

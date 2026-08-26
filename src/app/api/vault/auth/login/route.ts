@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { attemptLogin, getLastDevOtp } from "@/server/vault/auth";
 import { isDevAuth } from "@/server/vault/config";
+import { flushStore, primeStore } from "@/server/vault/store";
 
 export const dynamic = "force-dynamic";
 
@@ -17,6 +18,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: "MISSING_FIELDS" }, { status: 400 });
   }
 
+  await primeStore();
   const result = attemptLogin(email, password);
   if (!result.ok) {
     const status = result.error === "LOCKED" ? 429 : 401;
@@ -25,6 +27,7 @@ export async function POST(request: Request) {
 
   // Dev-mode convenience: surface the code so the isolated flow is testable
   // without a mail provider. Never active unless explicitly configured.
+  await flushStore();
   const devCode = isDevAuth() ? getLastDevOtp() : undefined;
   return NextResponse.json({ ok: true, otpRequired: true, ...(devCode ? { devCode } : {}) });
 }

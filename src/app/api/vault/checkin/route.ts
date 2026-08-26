@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { getSession } from "@/server/vault/auth";
 import { dayKey } from "@/server/vault/data";
-import { getStore } from "@/server/vault/store";
+import { flushStore, getStore, primeStore } from "@/server/vault/store";
 
 export const dynamic = "force-dynamic";
 
@@ -21,6 +21,7 @@ export async function PUT(request: Request) {
     return NextResponse.json({ ok: false, error: "INVALID_PRODUCTIVITY" }, { status: 400 });
   }
 
+  await primeStore();
   const str = (v: unknown) => (typeof v === "string" ? v.trim().slice(0, 2000) : "");
 
   getStore().mutate((d) => {
@@ -36,5 +37,6 @@ export async function PUT(request: Request) {
     };
   });
 
+  await flushStore();
   return NextResponse.json({ ok: true });
 }

@@ -1,6 +1,8 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { consumeOtp, createSession, SESSION_COOKIE } from "@/server/vault/auth";
+import { ensureBootstrap } from "@/server/vault/data";
+import { flushStore, primeStore } from "@/server/vault/store";
 
 export const dynamic = "force-dynamic";
 
@@ -13,11 +15,14 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: false, error: "MISSING_FIELDS" }, { status: 400 });
   }
 
+  await primeStore();
   if (!consumeOtp(email, code)) {
     return NextResponse.json({ ok: false, error: "INVALID_OTP" }, { status: 401 });
   }
 
+  ensureBootstrap();
   const signed = createSession();
+  await flushStore();
   const store = await cookies();
   store.set(SESSION_COOKIE, signed, {
     httpOnly: true,

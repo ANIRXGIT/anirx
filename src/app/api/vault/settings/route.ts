@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { getSession } from "@/server/vault/auth";
 import { dayKey } from "@/server/vault/data";
 import { rebalanceDay } from "@/server/vault/rewards";
-import { getStore } from "@/server/vault/store";
+import { flushStore, getStore, primeStore } from "@/server/vault/store";
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +20,7 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ ok: false, error: "INVALID_POOL" }, { status: 400 });
   }
 
+  await primeStore();
   const today = dayKey();
   getStore().mutate((d) => {
     d.settings.dailyRewardPool = Math.round(pool * 100) / 100;
@@ -27,5 +28,6 @@ export async function PATCH(request: Request) {
     d.tasks = rebalanceDay(d.tasks, today, d.settings.dailyRewardPool);
   });
 
+  await flushStore();
   return NextResponse.json({ ok: true, dailyRewardPool: getStore().load().settings.dailyRewardPool });
 }

@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { getSession, SESSION_COOKIE } from "@/server/vault/auth";
 import { ensureBootstrap } from "@/server/vault/data";
 import { isDevAuth } from "@/server/vault/config";
+import { primeStore } from "@/server/vault/store";
 import { VaultShell } from "@/components/vault/VaultShell";
 
 /**
@@ -12,6 +13,7 @@ import { VaultShell } from "@/components/vault/VaultShell";
  * public HTML because these pages are dynamic and session-gated.
  */
 export default async function SystemLayout({ children }: { children: React.ReactNode }) {
+  await primeStore();
   ensureBootstrap();
   const store = await cookies();
   const session = getSession(store.get(SESSION_COOKIE)?.value);
