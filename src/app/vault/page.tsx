@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
-import { VaultIntro } from "@/components/experience/vault/VaultIntro";
+import { redirect } from "next/navigation";
+import { cookies } from "next/headers";
+import { getSession, SESSION_COOKIE } from "@/server/vault/auth";
+import { ensureBootstrap } from "@/server/vault/data";
+import { VaultGate } from "@/components/experience/vault/VaultGate";
 
 export const metadata: Metadata = {
   title: "THE VAULT",
@@ -7,11 +11,17 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
+export const dynamic = "force-dynamic";
+
 /**
- * THE VAULT — the door.
- * Real server-side authentication (password + email OTP) lands in Phase 03.
- * No fake frontend-only gate will ever stand in its place.
+ * /vault — the threshold.
+ * Keeper already inside → straight into the system.
+ * Otherwise → the staged gate with the real password + OTP entry.
  */
-export default function VaultPage() {
-  return <VaultIntro />;
+export default async function VaultPage() {
+  ensureBootstrap();
+  const store = await cookies();
+  const session = getSession(store.get(SESSION_COOKIE)?.value);
+  if (session) redirect("/vault/today");
+  return <VaultGate />;
 }

@@ -440,3 +440,114 @@ html[data-mode="cinema"] .ui-meta {
 html[data-mode="cinema"] [data-cine-scale] {
   transform: scale(1.08);
 }
+
+/* ============================================================
+   ANIERA — THE PRIVATE SYSTEM
+   Same identity, different room: deeper dark, technical calm,
+   gold/cyan system light instead of the public maroon stage.
+   ============================================================ */
+:root {
+  --vn-bg: #050506;
+  --vn-panel: rgb(240 236 229 / 0.03);
+  --vn-panel-2: rgb(240 236 229 / 0.055);
+  --vn-line: rgb(240 236 229 / 0.09);
+  --vn-line-strong: rgb(240 236 229 / 0.16);
+  --vn-ink: var(--ink);
+  --vn-dim: #8e8a80;
+  --vn-faint: #55524b;
+  --vn-accent: #e8b23c;
+  --vn-accent-dim: rgb(232 178 60 / 0.14);
+  --vn-data: #69d5d8;
+  --vn-danger: #c7566f;
+}
+
+.vn-root {
+  background:
+    radial-gradient(60% 40% at 85% -10%, rgb(105 213 216 / 0.05), transparent 55%),
+    radial-gradient(70% 50% at 8% 110%, rgb(232 178 60 / 0.05), transparent 55%),
+    var(--vn-bg);
+  color: var(--vn-ink);
+  min-height: 100svh;
+}
+
+.vn-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.32em;
+  color: var(--vn-faint);
+}
+
+.vn-panel {
+  border: 1px solid var(--vn-line);
+  background: var(--vn-panel);
+  transition: border-color 0.4s var(--ease-luxe), background 0.4s var(--ease-luxe);
+}
+.vn-panel:hover {
+  border-color: var(--vn-line-strong);
+}
+
+.vn-input {
+  width: 100%;
+  background: rgb(0 0 0 / 0.35);
+  border: 1px solid var(--vn-line);
+  color: var(--vn-ink);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  padding: 0.65rem 0.8rem;
+  outline: none;
+  transition: border-color 0.3s var(--ease-luxe);
+}
+.vn-input:focus {
+  border-color: var(--vn-accent);
+}
+.vn-input::placeholder {
+  color: var(--vn-faint);
+}
+
+.vn-btn {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.28em;
+  padding: 0.7rem 1.1rem;
+  border: 1px solid var(--vn-line-strong);
+  color: var(--vn-ink);
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.35s var(--ease-luxe);
+}
+.vn-btn:hover:not(:disabled) {
+  border-color: var(--vn-accent);
+  color: var(--vn-accent);
+}
+.vn-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.vn-btn--primary {
+  border-color: var(--vn-accent);
+  background: var(--vn-accent-dim);
+  color: var(--vn-accent);
+}
+.vn-btn--primary:hover:not(:disabled) {
+  background: rgb(232 178 60 / 0.22);
+}
+
+.vn-tab {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.26em;
+  color: var(--vn-dim);
+  padding: 0.45rem 0.7rem;
+  border-left: 2px solid transparent;
+  transition: all 0.3s var(--ease-luxe);
+  display: block;
+}
+.vn-tab:hover {
+  color: var(--vn-ink);
+}
+.vn-tab[data-active="true"] {
+  color: var(--vn-accent);
+  border-left-color: var(--vn-accent);
+  background: linear-gradient(90deg, var(--vn-accent-dim), transparent);
+}
