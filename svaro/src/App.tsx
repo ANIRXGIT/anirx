@@ -17,13 +17,39 @@ import More from './features/settings/More';
 import Login from './features/auth/Login';
 
 function App() {
-  const { profile, isLoading: isAppLoading, loadInitialData } = useAppStore();
+  const { profile, isLoading: isAppLoading, loadingMessage, loadInitialData } = useAppStore();
   const { user, initialize: initAuth, isLoading: isAuthLoading } = useAuthStore();
 
   const isLoading = isAppLoading || isAuthLoading;
 
   useEffect(() => {
     initAuth();
+
+    // Set up native Deep Link listener for OAuth callbacks
+    import('@capacitor/app').then(({ App: CapApp }) => {
+      CapApp.addListener('appUrlOpen', async (data) => {
+        if (data.url.includes('svaro://auth/callback')) {
+          const { supabase } = await import('./lib/supabase');
+          
+          // In some environments Supabase automatically picks up the URL from window.location.
+          // But on Capacitor, we might need to manually extract hash/query and exchange it.
+          const url = new URL(data.url);
+          
+          if (url.hash || url.search) {
+            if (url.searchParams.has('code')) {
+              await supabase.auth.exchangeCodeForSession(url.search);
+            }
+            // For implicit flow or PKCE fallback, push to history so getSession reads it
+            window.history.replaceState({}, document.title, url.pathname + url.search + url.hash);
+            
+            useAuthStore.setState({ isLoading: true });
+            initAuth();
+          }
+        }
+      });
+    }).catch(() => {
+      // Ignore if not in capacitor environment
+    });
   }, [initAuth]);
 
   useEffect(() => {
@@ -40,6 +66,9 @@ function App() {
         <div className="flex flex-col items-center space-y-4">
           <div className="w-12 h-12 border-4 border-surface border-t-accent rounded-full animate-spin"></div>
           <p className="font-bold tracking-widest text-sm text-text-muted">LOADING SVARO OS</p>
+          {loadingMessage && (
+            <p className="text-xs text-text-muted tracking-wider opacity-70">{loadingMessage}</p>
+          )}
         </div>
       </div>
     );

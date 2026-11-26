@@ -18,6 +18,7 @@ interface AppState {
   todaySteps: number;
   recommendations: Recommendation[];
   isLoading: boolean;
+  loadingMessage: string;
   error: string | null;
   loadInitialData: (userId?: string) => Promise<void>;
   setProfileAndGeneratePlan: (profile: Profile, goalType: string) => Promise<void>;
@@ -45,31 +46,52 @@ export const useAppStore = create<AppState>((set, get) => ({
   todaySteps: 0,
   recommendations: [],
   isLoading: true,
+  loadingMessage: '',
   error: null,
   
   loadInitialData: async (userId?: string) => {
     try {
       const isAlreadyLoaded = !!get().profile;
       if (!isAlreadyLoaded) {
-        set({ isLoading: true });
+        set({ isLoading: true, loadingMessage: 'Starting up…' });
       }
       await localRepo.seedExercises(SEED_EXERCISES);
       await localRepo.seedFoods();
       
       if (!userId) {
-        set({ isLoading: false });
+        set({ isLoading: false, loadingMessage: '' });
         return;
       }
 
       let profile = await localRepo.getProfile(userId);
       
-      // Pull all data from cloud if missing locally (fresh device hydration)
+      // Pull all data from cloud if missing locally (fresh device / cleared storage).
+      // Retry up to 3 times with exponential backoff so a single network hiccup
+      // never drops us into the Onboarding screen.
       if (!profile) {
         const { SyncEngine } = await import('../sync/SyncEngine');
-        await SyncEngine.runInitialSync(userId);
-        
-        // Re-check profile after pull
-        profile = await localRepo.getProfile(userId);
+        const MAX_ATTEMPTS = 3;
+        for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+          set({ loadingMessage: `Restoring your profile… (${attempt}/${MAX_ATTEMPTS})` });
+          try {
+            await SyncEngine.runInitialSync(userId);
+          } catch (syncErr) {
+            console.error(`[App] Initial sync attempt ${attempt} failed:`, syncErr);
+          }
+          profile = await localRepo.getProfile(userId);
+          if (profile) break;
+
+          if (attempt < MAX_ATTEMPTS) {
+            // Wait 1s, then 2s before the next retry
+            await new Promise(r => setTimeout(r, attempt * 1000));
+          }
+        }
+
+        if (!profile) {
+          // All retries exhausted — still no profile. Log clearly but DO NOT wipe or reset state.
+          // The sync engine running in the background will eventually pull and trigger a reload.
+          console.warn('[App] Profile not found locally after cloud pull. Will retry on next sync cycle.');
+        }
       }
 
       const goals = await localRepo.getGoals(userId);
@@ -98,10 +120,12 @@ export const useAppStore = create<AppState>((set, get) => ({
         todayFoodLogs,
         todayWater,
         todaySteps,
-        isLoading: false 
+        isLoading: false,
+        loadingMessage: '',
       });
-    } catch (error: any) {
-      set({ error: error.message, isLoading: false });
+    } catch (error: unknown) {
+      const msg = error instanceof Error ? error.message : String(error);
+      set({ error: msg, isLoading: false, loadingMessage: '' });
     }
   },
 
